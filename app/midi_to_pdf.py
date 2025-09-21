@@ -14,10 +14,10 @@ def midi_to_tab_with_tuttut(midi: pretty_midi.PrettyMIDI or str,
                             weights: dict = None,
                             to_file: str = None) -> str:
     """
-    Convert a MIDI file into guitar tablature using Tuttut.
+    Convert a MIDI object into guitar tablature using Tuttut.
 
     Args:
-        midi_file_path: Path to the MIDI file.
+        midi: A PrettyMIDI object.
         tuning: Tuttut Tuning object (default = standard tuning).
         weights: Dict of difficulty weights for Tuttut's algorithm.
         to_file: Optional path to save ASCII tablature output.
@@ -25,37 +25,30 @@ def midi_to_tab_with_tuttut(midi: pretty_midi.PrettyMIDI or str,
     Returns:
         Tab as 6 lines of ASCII string.
     """
-    if midi is str:
-        midi_file_path = Path(midi_file_path)
-        f = pretty_midi.PrettyMIDI(midi_file_path.as_posix())
-    else:
-        f = midi
+    if not isinstance(midi, pretty_midi.PrettyMIDI):
+        raise ValueError("The 'midi' argument must be a pretty_midi.PrettyMIDI object.")
 
     if tuning is None:
-        tuning = Tuning() 
+        tuning = Tuning()
 
     if weights is None:
         weights = {'b': 1, 'height': 1, 'length': 1, 'n_changed_strings': 1}
 
-    tab = Tab(midi_file_path.stem, tuning, f, weights=weights)
+    # Generate the tablature using Tuttut
+    tab = Tab("midi_tab", tuning, midi, weights=weights)
+    tab.to_ascii()
 
-    ascii_tab = tab.to_ascii()
+    # get ascii from tab/midi_tab.txt
+    with open("./tabs/midi_tab.txt", "r") as f:
+        ascii_tab = f.read()
+    os.remove("./tabs/midi_tab.txt")
 
+    # Optionally save the ASCII tab to a file
     if to_file:
         with open(to_file, "w") as f:
             f.write(ascii_tab)
 
-    file_path =  "/workspace/tabs/" + os.path.splitext(os.path.basename(midi_file_path))[0] + ".txt"
-    tab_str = None
-    try:
-        with open(file_path, 'r') as file:
-            tab_str = file.read()
-    except FileNotFoundError:
-        print(f"Error: The file '{file_path}' was not found.")
-    except Exception as e:
-        print(f"An error occurred: {e}")
-
-    return tab_str
+    return ascii_tab
 
 
 def ascii_tab_to_pdf(ascii_tab: str, output_path: str, font_size: int = 12, line_spacing: int = 14):

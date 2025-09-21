@@ -78,9 +78,9 @@ def separate(input_path: str, output_path: str, model: str = "htdemucs",
 
     cmd.extend([str(f) for f in audio_files])
 
-    print("Separating files:")
-    print('\n'.join([str(f) for f in audio_files]))
-    print("With command:", " ".join(cmd))
+    # print("Separating files:")
+    # print('\n'.join([str(f) for f in audio_files]))
+    # print("With command:", " ".join(cmd))
     
     p = sp.Popen(cmd, stdout=sp.PIPE, stderr=sp.PIPE)
     copy_process_streams(p)
